@@ -1,3 +1,4 @@
+
 name: Deploy Dämmerhain to GitHub Pages
 
 on:
@@ -20,19 +21,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Repository herunterladen
-        uses: actions/checkout@v7
+      - name: Repository auschecken
+        uses: actions/checkout@v4
 
       - name: Node.js einrichten
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
 
       - name: Abhängigkeiten installieren
         run: npm install --no-audit --no-fund
 
       - name: Tests ausführen
-        run: npm test
+        run: npm run test:all
 
       - name: Spiel bauen
         run: npm run build
