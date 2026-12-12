@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Dämmerhain
     runs-on: ubuntu-latest
 
     steps:
@@ -28,18 +29,34 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: ZIP entpacken
+      - name: ZIP-Datei prüfen
         run: |
-          unzip -q Daemmerhain_Phase4.zip -d game
-          test -f game/package.json
-          test -f game/index.html
+          if [ ! -f Daemmerhain_Phase4_GitHub_Fix.zip ]; then
+            echo "FEHLER: Die korrigierte ZIP-Datei fehlt!"
+            exit 1
+          fi
+
+      - name: Spiel entpacken
+        run: |
+          unzip -q Daemmerhain_Phase4_GitHub_Fix.zip -d game
+
+          if [ ! -f game/package.json ]; then
+            echo "FEHLER: package.json wurde nicht gefunden!"
+            exit 1
+          fi
+
+          if [ ! -f game/index.html ]; then
+            echo "FEHLER: index.html wurde nicht gefunden!"
+            exit 1
+          fi
 
       - name: Abhängigkeiten installieren
         run: npm install --no-audit --no-fund
         working-directory: game
 
-      - name: Spiel bauen
+      - name: TypeScript prüfen und Spiel bauen
         run: npm run build
         working-directory: game
 
@@ -52,6 +69,7 @@ jobs:
           path: game/dist
 
   deploy:
+    name: Publish Dämmerhain
     needs: build
     runs-on: ubuntu-latest
 
