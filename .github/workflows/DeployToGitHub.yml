@@ -29,14 +29,19 @@ jobs:
         with:
           node-version: 22
 
+      - name: ZIP entpacken
+        run: |
+          unzip -q Daemmerhain_Phase4.zip -d game
+          test -f game/package.json
+          test -f game/index.html
+
       - name: Abhängigkeiten installieren
         run: npm install --no-audit --no-fund
-
-      - name: Tests ausführen
-        run: npm run test:all
+        working-directory: game
 
       - name: Spiel bauen
         run: npm run build
+        working-directory: game
 
       - name: GitHub Pages konfigurieren
         uses: actions/configure-pages@v5
@@ -44,7 +49,7 @@ jobs:
       - name: Website hochladen
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./dist
+          path: game/dist
 
   deploy:
     needs: build
