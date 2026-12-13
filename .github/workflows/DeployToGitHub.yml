@@ -29,34 +29,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: ZIP-Datei prüfen
         run: |
           if [ ! -f Daemmerhain_Phase4_GitHub_Fix.zip ]; then
-            echo "FEHLER: Die korrigierte ZIP-Datei fehlt!"
+            echo "FEHLER: Korrigierte ZIP-Datei fehlt!"
             exit 1
           fi
 
       - name: Spiel entpacken
         run: |
           unzip -q Daemmerhain_Phase4_GitHub_Fix.zip -d game
-
-          if [ ! -f game/package.json ]; then
-            echo "FEHLER: package.json wurde nicht gefunden!"
-            exit 1
-          fi
-
-          if [ ! -f game/index.html ]; then
-            echo "FEHLER: index.html wurde nicht gefunden!"
-            exit 1
-          fi
+          test -f game/package.json
+          test -f game/index.html
 
       - name: Abhängigkeiten installieren
         run: npm install --no-audit --no-fund
         working-directory: game
 
-      - name: TypeScript prüfen und Spiel bauen
+      - name: Spiel bauen
         run: npm run build
         working-directory: game
 
